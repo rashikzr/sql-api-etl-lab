@@ -1,8 +1,17 @@
+import os
 import requests
 import pyodbc
+from dotenv import load_dotenv
 
-url = "https://jsonplaceholder.typicode.com/users"
-response = requests.get(url, timeout=15)
+load_dotenv()
+
+API_URL = os.getenv("API_URL")
+SQL_DRIVER = os.getenv("SQL_DRIVER")
+SQL_SERVER = os.getenv("SQL_SERVER")
+SQL_DATABASE = os.getenv("SQL_DATABASE")
+SQL_TRUSTED_CONNECTION = os.getenv("SQL_TRUSTED_CONNECTION", "yes")
+
+response = requests.get(API_URL, timeout=15)
 response.raise_for_status()
 users = response.json()
 
@@ -18,11 +27,15 @@ for u in users:
     ))
 
  # 3. LOAD: Insert into local SQL Server
+conn_str = (
+    f"DRIVER={{{SQL_DRIVER}}};"
+    f"SERVER={SQL_SERVER};"
+    f"DATABASE={SQL_DATABASE};"
+    f"Trusted_Connection={SQL_TRUSTED_CONNECTION};"
+)
+
 conn = pyodbc.connect(
-    "DRIVER={ODBC Driver 17 for SQL Server};"
-    "SERVER=PC10-03;"
-    "DATABASE=DE_Lab;"
-    "Trusted_Connection=yes;"
+   conn_str
 )
 cursor = conn.cursor()
 
